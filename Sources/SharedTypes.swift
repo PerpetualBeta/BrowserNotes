@@ -71,43 +71,6 @@ func isTextFieldFocused(pid: pid_t) -> Bool {
     return false
 }
 
-// MARK: - Browser Navigation via AppleScript
-
-private let chromiumBundleIDs: Set<String> = [
-    "com.google.Chrome", "com.google.Chrome.canary",
-    "com.microsoft.edgemac", "com.brave.Browser",
-    "com.operasoftware.Opera", "com.vivaldi.Vivaldi",
-    "company.thebrowser.Browser", "org.chromium.Chromium",
-    "app.zen-browser.zen",
-]
-
-private let safariBundleIDs: Set<String> = [
-    "com.apple.Safari", "com.apple.SafariTechnologyPreview",
-]
-
-/// Navigates the current tab of the given browser to a URL via osascript
-func navigateBrowserTab(bundleID: String, url: String) {
-    let escaped = url.replacingOccurrences(of: "\\", with: "\\\\")
-                    .replacingOccurrences(of: "\"", with: "\\\"")
-
-    let script: String
-    if safariBundleIDs.contains(bundleID) {
-        script = "tell application id \"\(bundleID)\" to set URL of document 1 to \"\(escaped)\""
-    } else if chromiumBundleIDs.contains(bundleID) {
-        script = "tell application id \"\(bundleID)\" to set URL of active tab of front window to \"\(escaped)\""
-    } else {
-        script = "tell application id \"\(bundleID)\" to open location \"\(escaped)\""
-    }
-
-    let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-    process.arguments = ["-e", script]
-    process.standardOutput = FileHandle.nullDevice
-    process.standardError = FileHandle.nullDevice
-    try? process.run()
-    process.waitUntilExit()
-}
-
 // MARK: - HUD Panel
 
 @MainActor

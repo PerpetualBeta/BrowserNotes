@@ -26,7 +26,7 @@ After installation:
 
 ## How It Works
 
-Browser Notes reads the current URL from your browser's address bar using the macOS Accessibility API. There is no browser extension and no JavaScript injection, so it works with any browser that exposes a standard address bar. When you open a note from the Notes Browser, Browser Notes asks the browser to load that address with a one-line AppleScript command.
+Browser Notes reads the current URL from your browser's address bar using the macOS Accessibility API. There is no browser extension and no JavaScript injection, so it works with any browser that exposes a standard address bar. When you open a note from the Notes Browser, Browser Notes tells the browser window that is in front to load that address in its current tab.
 
 Notes are stored locally in a SQLite database and never leave your machine. Browser Notes makes two kinds of network request:
 
@@ -93,6 +93,7 @@ Auto-updates are handled by Sparkle. Use the **Check for Updates…** entry in t
 ## Permissions
 
 - **Accessibility** — required to read browser URLs and detect keyboard shortcuts. macOS will prompt on first use.
+- **Automation** (Safari, Chrome and other Chromium browsers): Browser Notes opens the page of a note that you choose in the Notes Browser by telling the browser to load it in the current tab. macOS asks once for each browser.
 
 ## Architecture
 
@@ -103,15 +104,22 @@ Auto-updates are handled by Sparkle. Use the **Check for Updates…** entry in t
 | `AddNoteHUD.swift` | Vibrancy glass panel for adding and editing notes |
 | `PageHighlightsHUD.swift` | Auto-appearing HUD with note cards, pills, edit buttons |
 | `HighlightHUDPanel.swift` | Notes Browser with filter, table view, delete, navigate |
+| `BrowserNavigation.swift` | Loads a URL in the current tab of the browser process that is in front |
+| `Log.swift` | Optional debug log, off by default |
 | `HighlightStore.swift` | Thread-safe SQLite store with URL normalisation and caching |
 | `HighlightModels.swift` | `SavedNote` model with computed hashtag extraction |
 | `FaviconCache.swift` | Three-tier favicon resolver + in-memory and disk cache |
 | `HashtagPill.swift` | Deterministic per-tag colour + shared pill renderer |
-| `SharedTypes.swift` | Browser bundle IDs, HUD panel delegate, tab navigation |
+| `SharedTypes.swift` | Browser bundle IDs, HUD panel delegate |
 
 ## Data Storage
 
 Notes are stored in `~/Library/Application Support/BrowserNotes/notes.db`. URLs are normalised (fragments stripped, trailing slashes cleaned) so notes survive minor URL variations. Favicons are cached as PNGs under the same Application Support folder, in a `favicons/` subdirectory — one file per host, plus a zero-byte sentinel for hosts that didn't resolve so the network isn't re-hit on every open.
+
+## Troubleshooting
+
+- **A note's page does not open.** Make sure that Browser Notes is allowed to control the browser, in System Settings > Privacy & Security > Automation. Browser Notes sends the command to the browser window that is in front. Before 2.2.11 it sent the command to the app by name. If a second copy of Safari was running for automation (Safari's WebDriver starts one), the command went to that copy, and nothing happened.
+- **Debug log.** To write a log to `~/Library/Logs/Browser Notes/browsernotes.log`, use `defaults write cc.jorviksoftware.BrowserNotes debugLogging -bool YES`. Each line records the browser, its process and the host of the address. The log does not record the full address. The log is off by default. To turn it off again, use `defaults delete cc.jorviksoftware.BrowserNotes debugLogging`. At 4 MB, Browser Notes moves the log to `browsernotes.log.1` and starts a new one. Thus the two files never use more than 8 MB. To change the limit, use `defaults write cc.jorviksoftware.BrowserNotes debugLogMaxBytes -int <bytes>`.
 
 ## Building from Source
 

@@ -226,11 +226,12 @@ final class NotesBrowserHUD: NSObject, HUDKeyPanelDelegate {
         let note = filteredNotes[selectedIndex]
         dismiss()
 
-        guard let frontApp = NSWorkspace.shared.frontmostApplication,
-              let bundleID = frontApp.bundleIdentifier else { return }
+        // The browser that was in front when this panel opened (BrowserNavigation.swift)
+        let pid = browserPID
+        guard let bundleID = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier else { return }
 
         DispatchQueue.global(qos: .userInitiated).async {
-            navigateBrowserTab(bundleID: bundleID, url: note.url)
+            navigateBrowserTab(pid: pid, bundleID: bundleID, url: note.url)
         }
     }
 
