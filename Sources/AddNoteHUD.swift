@@ -41,6 +41,7 @@ final class AddNoteHUD: NSObject {
         positionPanel()
         NSApp.activate(ignoringOtherApps: true)
         panel?.makeKeyAndOrderFront(nil)
+        syncTextViewWidth()
         panel?.makeFirstResponder(noteTextView)
     }
 
@@ -61,8 +62,21 @@ final class AddNoteHUD: NSObject {
         positionPanel()
         NSApp.activate(ignoringOtherApps: true)
         panel?.makeKeyAndOrderFront(nil)
+        syncTextViewWidth()
         panel?.makeFirstResponder(noteTextView)
         noteTextView.selectAll(nil)
+    }
+
+    /// macOS 27.2 no longer sizes a zero-frame documentView to the clip
+    /// view, so the text view can stay at width 0. A width-0 text view
+    /// still accepts typing (the string grows) but draws nothing: no text,
+    /// no caret, no selection. Re-assert the width from the clip view's
+    /// actual content width once the window has laid out.
+    private func syncTextViewWidth() {
+        let width = noteScrollView.contentView.bounds.width
+        if noteTextView.frame.width != width {
+            noteTextView.setFrameSize(NSSize(width: width, height: noteTextView.frame.height))
+        }
     }
 
     private func sizeToFitContent() {
@@ -142,8 +156,11 @@ final class AddNoteHUD: NSObject {
         noteTextView.isAutomaticDashSubstitutionEnabled = false
         noteTextView.isVerticallyResizable = true
         noteTextView.isHorizontallyResizable = false
+        noteTextView.minSize = NSSize(width: 0, height: 0)
+        noteTextView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        noteTextView.autoresizingMask = [.width]
         noteTextView.textContainer?.widthTracksTextView = true
-        noteTextView.textContainer?.containerSize = NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude)
+        noteTextView.textContainer?.containerSize = NSSize(width: panelWidth - 32, height: CGFloat.greatestFiniteMagnitude)
         noteTextView.delegate = self
 
         noteScrollView.documentView = noteTextView
