@@ -53,23 +53,10 @@ struct BrowserNotesSettingsContent: View {
             )
         }
 
-        Section("Permissions") {
-            HStack {
-                Text("Accessibility")
-                Spacer()
-                if AXIsProcessTrusted() {
-                    Label("Granted", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                        .font(.caption)
-                } else {
-                    Button("Grant Access") {
-                        let opts = [kAXTrustedCheckOptionPrompt.takeRetainedValue(): true] as CFDictionary
-                        AXIsProcessTrustedWithOptions(opts)
-                    }
-                    .font(.caption)
-                }
-            }
-        }
+        AccessibilityPermissionSettings(
+            appName: "BrowserNotes",
+            purpose: "listens for hotkeys and reads and drives your browser to attach the notes, so it needs the full grant."
+        )
 
         MenuBarVisibilitySettings()
 
