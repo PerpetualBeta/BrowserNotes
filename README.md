@@ -22,7 +22,7 @@ brew install --cask perpetualbeta/jorvik/browsernotes
 After installation:
 
 1. Launch Browser Notes — a globe icon appears in the menu bar
-2. Grant Accessibility permission when prompted
+2. Grant the Accessibility permission. Below macOS 27.3 the system prompt appears; on macOS 27.3 and later macOS shows no prompt, so follow the explainer behind **Grant Access** in Settings
 
 ## How It Works
 
@@ -92,7 +92,7 @@ Auto-updates are handled by Sparkle. Use the **Check for Updates…** entry in t
 
 ## Permissions
 
-- **Accessibility** — required to read browser URLs and detect keyboard shortcuts. macOS will prompt on first use.
+- **Accessibility** — required to read browser URLs and detect keyboard shortcuts. Below macOS 27.3 the system prompt appears on first use. On macOS 27.3 and later there is no system prompt: **Grant Access** in Settings explains the flow, which is to add Browser Notes under **+ → Recently Requested** and choose **Override System Protections**. A grant of **Choose Apps** does not work and shows as **Limited**.
 - **Automation** (Safari, Chrome and other Chromium browsers): Browser Notes opens the page of a note that you choose in the Notes Browser by telling the browser to load it in the current tab. macOS asks once for each browser.
 
 ## Architecture
